@@ -195,10 +195,10 @@ exit 0 ;; *) die "Unknown argument: $1" ;; esac; shift || true; done; }
 choose_role_interactive(){
   local role=""
   while true; do
-    echo "Select role to configure:" >&2
-    echo "1) NODE1 (frontend / nginx bridge / subscription proxy)" >&2
-    echo "2) NODE2 (backend / 3x-ui / reality inbound)" >&2
-    echo "3) ALL (configure NODE1 first, then NODE2)" >&2
+    echo "Select role to configure:"
+    echo "1) NODE1 (frontend / nginx bridge / subscription proxy)"
+    echo "2) NODE2 (backend / 3x-ui / reality inbound)"
+    echo "3) ALL (configure NODE1 first, then NODE2)"
     read -r -p "Role [3]: " role || true
     case "$role" in
       1) role="NODE1" ;;
@@ -207,13 +207,13 @@ choose_role_interactive(){
     esac
     role="${role^^}"
     if [[ "$role" == "NODE1" || "$role" == "NODE2" || "$role" == "ALL" ]]; then
-      printf "%s" "$role"
+      ROLE_ARG="$role"
       return 0
     fi
     log_warn "Invalid role. Use NODE1, NODE2, or ALL."
   done
 }
 
-main(){ parse_args "$@"; local role="${ROLE_ARG^^}"; [[ -z "$role" ]] && role="$(choose_role_interactive)"; case "$role" in NODE1) configure_node1_flow ;; NODE2) configure_node2_flow ;; ALL) configure_node1_flow; if prompt_confirm "Configure second (NODE2) node automatically over SSH?" "yes"; then run_remote_node2_setup || true; else log_warn "Skipping remote NODE2 setup. Run this script on NODE2 with --role NODE2."; fi ;; *) die "Unsupported role: ${role}" ;; esac; print_summary; }
+main(){ parse_args "$@"; [[ -z "${ROLE_ARG:-}" ]] && choose_role_interactive; local role="${ROLE_ARG^^}"; case "$role" in NODE1) configure_node1_flow ;; NODE2) configure_node2_flow ;; ALL) configure_node1_flow; if prompt_confirm "Configure second (NODE2) node automatically over SSH?" "yes"; then run_remote_node2_setup || true; else log_warn "Skipping remote NODE2 setup. Run this script on NODE2 with --role NODE2."; fi ;; *) die "Unsupported role: ${role}" ;; esac; print_summary; }
 
 main "$@"
